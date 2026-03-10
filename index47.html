@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Crescent Smart Health Kiosk</title>
+  <link href="https://fonts.googleapis.com/css?family=Montserrat:700,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+  <style>
+    :root {
+      --primary: #00bfae;
+      --secondary: #00e676;
+      --dark-green: #004d40;
+      --glass: rgba(255, 255, 255, 0.95);
+      --shadow: 0 8px 32px rgba(0, 191, 174, 0.15);
+    }
+
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background: linear-gradient(135deg, #e0f7fa 0%, #c3ffe7 100%);
+      margin: 0; padding: 0; color: var(--dark-green);
+      min-height: 100vh; display: flex; flex-direction: column;
+    }
+
+    /* 1st Page Style: Header */
+    header {
+      background: white;
+      padding: 1rem 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+    }
+    .app-logo {
+    width: 55px;
+    height: 55px;
+    object-fit: contain;
+    }
+
+    .logo-placeholder {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 700;
+    font-size: 1.2rem;
+    color: var(--primary);
+    }
+ 
+    .logo-placeholder {
+      font-weight: 700; font-size: 1.5rem; color: var(--primary);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .nav-auth button {
+      background: var(--primary); color: white; border: none;
+      padding: 0.6rem 1.5rem; border-radius: 25px; font-weight: 700;
+      cursor: pointer; margin-left: 10px; transition: 0.3s;
+    }
+    .nav-auth button:hover { background: var(--dark-green); }
+
+     #page-id-entry h2 {
+    margin-bottom: 8px;   /* reduce space under title */
+    }
+
+    #page-id-entry p {
+    margin-top: 0;
+    margin-bottom: 12px;  /* tighten instruction spacing */
+    }
+
+    main {
+      flex-grow: 1; display: flex; justify-content: center; align-items: center; padding: 2rem;
+    }
+
+    section {
+      background: var(--glass);
+      border-radius: 30px;
+      box-shadow: var(--shadow);
+      width: 100%; max-width: 600px;
+      padding: 3rem;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      animation: slideUp 0.5s ease-out;
+    }
+    section.active { display: flex; }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h2 { color: var(--primary); margin-bottom: 1.5rem; font-size: 1.8rem; }
+    p { line-height: 1.6; color: #555; }
+
+    /* Buttons & Inputs */
+    .btn {
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      color: white; border: none; padding: 1.2rem 2.5rem;
+      border-radius: 50px; font-weight: 700; font-size: 1.1rem;
+      cursor: pointer; transition: 0.3s; margin-top: 1rem;
+      width: 100%; max-width: 300px;
+    }
+    .btn:hover { transform: translateY(-3px); box-shadow: 0 5px 15px rgba(0,230,118,0.3); }
+    
+    input, select {
+     width: 100%;
+     height: 46px;                     /* fixed equal height */
+     padding: 0 1rem;                  /* remove vertical padding conflict */
+     margin: 0.85rem 0;
+     border: 2px solid #e0f2f1;
+     border-radius: 20px;
+     font-family: 'Montserrat', sans-serif;
+     font-size: 1rem;
+     box-sizing: border-box;
+    }
+
+    /* Select-specific fixes */
+    select {
+      padding-left: 16px;
+      line-height: normal;
+      vertical-align: middle;
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+    }
+    /* Optional text consistency */
+    select option {
+      font-size: 0.95rem;
+    }
+
+
+    /* Language Grid */
+    .lang-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; width: 100%;
+    }
+    .lang-item {
+      padding: 0.4rem; border: 2px solid #eee; border-radius: 20px;
+      cursor: pointer; transition: 0.3s;
+    }
+    .lang-item:hover, .lang-item.selected {
+      border-color: var(--primary); background: #f0fffb;
+    }
+
+
+    /* Bigger buttons for choice page */
+    .choice-btn {
+      max-width: 360px;
+      padding: 1.4rem 1.2rem;
+      border-radius: 22px;
+    }
+    /* Text formatting inside button */
+    .choice-btn .btn-title {
+      font-size: 1.20rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .choice-btn .btn-desc {
+      font-size: 1rem;
+      font-weight: 400;
+      opacity: 0.9;
+      margin-top: 4px; 
+    }
+   
+    /* GLOBAL LABEL STYLE (used everywhere) */
+    label {
+      width: 100%;
+      max-width: 500px;
+      text-align: left;
+      font-size: 1.05rem;     /* Bigger text */
+      font-weight: 700;       /* Stronger visibility */
+      color: #004d40;
+      margin-top: 10px;       /* Better spacing above */
+      margin-bottom: 6px;     /* Clean gap before field */
+    }
+    /* BOOKING PAGE LAYOUT */
+    #page-booking {
+      align-items: center;
+      text-align: center;
+    }
+    /* Booking fields sizing */
+    #page-booking input,
+    #page-booking select,
+    #page-booking label {
+      max-width: 400px;
+      width: 100%;
+    }
+    /* Booking labels refinement */
+    #page-booking label {
+      text-align: left;
+      font-size: 1rem;      /* MATCHES registration */
+      margin-bottom: 6px;
+    }
+    /* Booking inputs */
+    #page-booking input,
+    #page-booking select {
+      height: 42px;
+      border-radius: 12px;
+      padding: 0 12px;
+      margin: 0 0 12px 0;
+      font-size: 1rem;
+      box-sizing: border-box;
+    }
+    /* Booking button */
+    #page-booking .btn {
+      max-width: 400px;
+      margin-top: 10px;
+    }
+    
+    .flatpickr-calendar {
+      border-radius: 18px;
+      box-shadow: 0 10px 35px rgba(0,0,0,0.15);
+      font-family: 'Montserrat', sans-serif;
+    }
+    .flatpickr-day.selected {
+      background: #00bfae;
+      border-color: #00bfae;
+    }
+    .flatpickr-day:hover {
+      background: #c8f7f2;
+    }
+
+    .vitals-grid-3x2 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    max-width: 520px;
+    margin: auto;
+    }
+    .vital-card {
+    padding: 1.3rem 0.8rem;
+    border-radius: 16px;
+    background: #f4fffb;
+    border: 2px solid #dff5ef;
+    text-align: center;
+    cursor: pointer;
+    font-weight: 600;
+    color: #004d40;
+    transition: all 0.25s ease;
+    }
+    .vital-card:hover {
+    transform: translateY(-3px);
+    }
+    .vital-card.active {
+    background: #2b59c3;
+    color: #ffffff;
+    border-color: #2b59c3;
+    box-shadow: 0 8px 20px rgba(43, 89, 195, 0.4);
+    }
+
+    .success-actions {
+      margin-top: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      width: 100%;
+      max-width: 320px;
+    }
+    .success-icon {
+      width: 90px;
+      height: 90px;
+      background: #2ecc71;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: auto;
+      font-size: 3rem;
+      color: white;
+      box-shadow: 0 10px 25px rgba(46,204,113,0.4);
+    }
+
+
+    #page-tele {
+      width: 100%;
+      height: 85vh;          /* Locks height to viewport to prevent scrolling */
+      display: none; 
+      flex-direction: column;
+      justify-content: space-between; 
+      align-items: center;
+      overflow: hidden;      /* Guaranteed no-scroll */
+      padding: 20px 0;
+      box-sizing: border-box;
+    }
+    #page-tele.active {
+      display: flex;
+    }
+    .tele-frame {
+      flex-grow: 1;          /* Takes up all available vertical space */
+      aspect-ratio: 1 / 1;   /* Forces the container to be a perfect square */
+      max-height: 60vh;      /* Prevents video from pushing buttons off-screen */
+      background: #000;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 4px solid var(--primary);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+      position: relative;
+    }
+    #tele-cam {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;     /* Crops rectangular camera feed to fill square */
+      transform: scaleX(-1); /* Mirror effect */
+    }
+    .tele-status {
+     font-size: 1rem;
+     font-weight: 600;
+     color: #004d40;
+     margin-top: 10px;
+    }
+    .tele-controls {
+     margin-top: 18px;
+    }
+    .tele-end {
+      background: linear-gradient(90deg, #ff5252, #ff1744);
+    }
+    .tele-toolbar {
+     display: flex;
+     justify-content: center;
+     gap: 25px;
+     margin-top: 10px;
+     width: 100%;
+    }
+    .tele-toolbar button {
+     width: 65px;           /* Slightly larger for kiosk touch interaction */
+     height: 65px;
+     border-radius: 50%;
+     border: none;
+     font-size: 1.5rem;
+     cursor: pointer;
+     background: var(--dark-green);
+     color: white;
+     transition: 0.2s;
+    }
+    .tele-toolbar button:hover {
+     transform: scale(1.05);
+    }
+
+    /* OFF states */
+    .btn-off {
+      background: #9e9e9e !important;
+    }
+    /* End button (red like Meet) */
+    #btn-end {
+     background: #d32f2f;
+    }
+
+  
+    /* Fingerprint Animation Simulation */
+    .finger-icon {
+      width: 100px; height: 100px; margin: 2rem;
+      filter: drop-shadow(0 0 10px var(--primary));
+    }
+    .scanning-active { animation: pulse 1.5s infinite; }
+    @keyframes pulse {
+      0% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.1); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .vital-reading { font-size: 3rem; font-weight: 700; color: var(--primary); margin: 1rem 0; }
+    .hidden { display: none !important; }
+
+    footer { text-align: center; padding: 1rem; font-size: 0.8rem; color: #888; }
+  </style>
+  
+
+</head>
+<body>
+
+
+
+
+  
+<header>
+  <div class="logo-placeholder">
+    <img src="image/crescent-logo.png.jpg" alt="Crescent Logo" class="app-logo">
+    <span id="txt-institute_name">B.S. Abdur Rahman Crescent Institute of Science and Technology</span>
+  </div>
+</header>
+<main>
+  <section id="page-welcome" class="active">
+    <img src="https://cdn-icons-png.flaticon.com/512/3774/3774299.png" width="120" alt="Health">
+    <h2 id="txt-welcome">Smart Health Kiosk</h2>
+    <p id="txt-subtitle">Advanced Diagnostics & Doctor Consultations at your fingertips.</p>
+    <button class="btn" id="txt-get_started" onclick="navTo('page-lang')">Get Started</button>
+  </section>
+
+  <section id="page-lang"> 
+    <h2 id="txt-choose_language">Choose Your Language</h2>
+    <div class="lang-grid" id="lang-container"></div>
+  </section>
+
+  <section id="page-auth"> 
+    <img src="https://cdn-icons-png.flaticon.com/512/4140/4140037.png" width="120" alt="User">
+    <h2 id="txt-auth_title">Smart Health Kiosk</h2>
+    <p id="txt-auth_subtitle">Advanced diagnostics, vital readings, and doctor consultations at your fingertips.</p>
+    <button class="btn" id="txt-new_patient" onclick="goNewPatient()">New Patient Registration</button>
+    <button class="btn" id="txt-existing_patient" style="background:linear-gradient(90deg,#6a7bd1,#7b5cb8);" onclick="goExistingPatient()">Existing Patient Login</button>
+  </section>
+
+  <section id="page-id-entry"> 
+    <h2 id="txt-enter_patient_id">Enter Patient ID</h2>
+    <p style="margin-bottom:10px; color:#666;">Please enter a number between <strong>0 – 999</strong></p>
+    <input type="number" id="input-id" min="0" max="999" placeholder="Enter ID">
+    <p id="id-error" style="color:red; font-weight:600; margin-top:8px;"></p>
+    <button class="btn" id="txt-next_step" onclick="handleIdSubmit()">Next Step</button>
+  </section>
+
+  <section id="page-finger-reg">
+    <h2 id="finger-title">Fingerprint Scanner</h2>
+    <img src="https://cdn-icons-png.flaticon.com/512/2313/2313583.png" class="finger-icon" id="finger-img">
+    <p id="finger-instruction">Ready to register. Please have the sensor ready.</p>
+    <button class="btn" id="btn-scan-finger" onclick="runFingerprintProcess()">Start Scan</button>
+  </section>
+  
+
+  <section id="page-register">  
+    <h2 id="txt-patient_registration">Patient Information Registration</h2>
+    <input type="text" id="reg-name" placeholder="Full Name">
+    <input type="date" id="reg-dob">
+    <select id="reg-gender">
+      <option value="" id="txt-gender">Select Gender</option>
+      <option value="Male" id="txt-male">Male</option>
+      <option value="Female" id="txt-female">Female</option>
+      <option value="Other" id="txt-other">Other</option>
+    </select>
+    <select id="reg-blood">
+      <option value="">Select Blood Group</option>
+      <option value="A+">A+</option>
+      <option value="A-">A-</option>
+      <option value="B+">B+</option>
+      <option value="B-">B-</option>
+      <option value="O+">O+</option>
+      <option value="O-">O-</option>
+      <option value="AB+">AB+</option>
+      <option value="AB-">AB-</option>
+    </select>
+    <input type="tel" id="reg-phonenumber" placeholder="Phone Number">
+    <button class="btn" id="txt-register" onclick="saveRegistration()">Register</button>
+  </section>
+
+  <section id="page-choice"> 
+   <h2 id="txt-how_can_help">How can we help you?</h2>
+   <button class="btn choice-btn" onclick="navTo('page-booking')">
+     <div class="btn-title">Book Doctor Appointment</div>
+     <div class="btn-desc">Schedule doctor consultation</div>
+   </button>
+   <button class="btn choice-btn" onclick="handleVitalsFlow()">
+     <div class="btn-title">Vital Measurement</div>
+     <div class="btn-desc">Complete Health Report</div>
+    </button>
+  </section>
+
+  <section id="page-login-verify"> 
+   <h2 id="txt-verify_identity">Verify Identity</h2>
+   <img id="verify-finger-img" src="https://cdn-icons-png.flaticon.com/512/2313/2313583.png" class="finger-icon">
+   <p id="txt-place_finger">Place finger on sensor to verify with ID.</p>
+   <div id="verify-details" class="hidden" style="background:#e0f2f1; padding:1rem; border-radius:15px; margin-bottom:1rem;"><p id="display-user-info"></p></div>
+   <button class="btn" id="btn-verify" onclick="verifyAndStartVitals()">Verify Fingerprint</button>
+  </section>
+
+  <section id="page-login-verify-existing">
+    <h2 id="txt-verify_identity-existing">Verify Identity</h2>
+    <img id="verify-finger-img" src="https://cdn-icons-png.flaticon.com/512/2313/2313583.png" class="finger-icon">
+    <p id="txt-place_finger-existing">Place finger on sensor to verify with ID.</p>
+    <div id="verify-details-existing" class="hidden" style="background:#e0f2f1; padding:1rem; border-radius:15px; margin-bottom:1rem;"><p id="display-user-info-existing"></p></div>
+    <button class="btn" onclick="verifyExistingPatient()">Verify Fingerprint</button>
+  </section>
+
+ <section id="page-booking">  
+   <h2>Book Appointment</h2>
+   <label>Hospital / Location</label>
+   <select id="app-location">
+     <option value="">--Select Location--</option>
+     <option>Crescent Clinic – Vandalur</option>
+     <option>Yogana Hospital – Kilambakkam Road</option>
+     <option>One Health Hospital – GST Road</option>
+     <option>Community Care Hospital</option>
+     <option>Other</option>
+    </select>
+    <input type="text" id="other-location" placeholder="Enter Hospital Name" class="hidden">
+   <label>Department</label>
+   <select id="app-dept" required>
+     <option value="">--Select--</option>
+     <option>General Medicine</option>
+     <option>Pediatrics</option>
+     <option>Cardiology</option>
+     <option>ENT</option>
+     <option>Orthopedics</option>
+     <option>Gynaecology</option>
+     <option>Ophthalmology</option>
+    </select>
+   <label>Doctor</label>
+   <select>
+     <option value="">--Select--</option>
+     <option>Dr. Sharma</option>
+     <option>Dr. Kumar</option>
+     <option>Dr. Das</option>
+     <option>Dr. Reddy</option>
+     <option>Dr. Joshi</option>
+     <option>Dr. Iyer</option>
+    </select>
+    <label>Mode</label>
+    <select id="app-mode">
+      <option value="">--Select--</option>
+      <option>Teleconsultation (Online)</option>
+      <option>In-Person (Offline)</option>
+    </select>
+   <label>Date</label>
+   <input type="text" id="booking-date" placeholder="Select Date">
+    <label>Time</label>
+     <select>
+       <option value="">--Select--</option>
+       <option>09:00 AM</option>
+       <option>10:30 AM</option>
+       <option>1:30 AM</option>
+       <option>2:00 PM</option>
+       <option>4:00 PM</option>
+       <option>6:30 PM</option>
+      </select>
+   <button class="btn" onclick="navTo('page-vitals-info')">Confirm & Proceed to Vitals</button>
+  </section>
+
+  <section id="page-vitals-info"> 
+    <h2 id="txt-vitals_info">Proceed to Vitals Measurement</h2>
+    <p id="txt-vitals_start">Please proceed to measure your required health parameters.</p>
+    <button class="btn" id="txt-proceed" onclick="navTo('page-vitals-select')">Start Measurement</button>
+  </section>
+
+  <section id="page-vitals-select"> 
+    <h2 id="txt-vitals_select">Vitals Measurement Selection</h2>
+    <div class="vitals-grid-3x2">
+      <div class="vital-card" data-vital="height" id="txt-height" onclick="toggleVital(this)">Height</div>
+      <div class="vital-card" data-vital="weight" id="txt-weight" onclick="toggleVital(this)">Weight</div>
+      <div class="vital-card" data-vital="temp" id="txt-temperature" onclick="toggleVital(this)">Temperature</div>
+      <div class="vital-card" data-vital="spo2" id="txt-spo2_bpm" onclick="toggleVital(this)">SpO₂ & BPM</div>
+      <div class="vital-card" data-vital="bp" id="txt-blood_pressure" onclick="toggleVital(this)">Blood Pressure</div>
+      <div class="vital-card" data-vital="ecg" id="txt-ecg" onclick="toggleVital(this)">ECG</div>
+    </div>
+    <button class="btn" id="txt-all_parameters" onclick="selectAllParameters()" style="margin-top:2rem;">All Parameters</button>
+    <button class="btn" id="txt-proceed_alt" onclick="startSelectedMeasurements()" style="margin-top:1rem;">Proceed</button>
+  </section>
+
+  <section id="page-height"> 
+    <h2 id="txt-height_measurement">Height Measurement</h2>
+    <p id="txt-height_instruction">Please don't move while measuring your height.</p>
+    <div class="vital-reading">-- cm</div>
+    <button class="btn" id="txt-enter-1" onclick="simulateReading('175 cm')">Enter</button>
+  </section>
+
+  <section id="page-weight"> 
+    <h2 id="txt-weight_measurement">Weight Measurement</h2>
+    <p id="txt-weight_instruction">Position yourself on the weight machine correctly.</p>
+    <div class="vital-reading">-- kg</div>
+    <button class="btn" id="txt-enter-2" onclick="simulateReading('70 kg')">Enter</button>
+  </section>
+
+  <section id="page-temp">
+    <h2 id="txt-temperature_measurement">Temperature</h2>
+    <p id="txt-temperature_instruction">Please don't move and keep your finger on the sensor for 10 seconds.</p>
+    <div class="vital-reading">-- °F</div>
+    <button class="btn" onclick="simulateReading('98.6 °F')">Enter</button>
+  </section>
+
+  <section id="page-spo2">
+    <h2 id="txt-spo2_measurement">Oxygen Saturation & Pulse Measurement</h2>
+    <p id="txt-spo2_instruction">Put your finger on the SpO2 sensor for 10 seconds.</p>
+    <div class="vital-reading" style="font-size:1.5rem;" id="spo2-vals">BPM: -- | SpO2: --%</div>
+    <button class="btn" id="txt-enter-spo2" onclick="simulateReading('BPM: 72 | SpO2: 98%')">Enter</button>
+  </section>
+
+  <section id="page-bp">
+    <h2 id="txt-bp_measurement">Blood Pressure Measurement</h2>
+    <p id="txt-bp_instruction">Wear the BP cuff and turn it on.</p>
+    <div class="vital-reading" style="font-size:1.5rem;">Systolic: -- | Diastolic: --</div>
+    <button class="btn" id="txt-enter-bp" onclick="simulateReading('120/80 mmHg')">Enter</button>
+  </section>
+
+  <section id="page-ecg">
+    <h2 id="txt-ecg_measurement">Electrocardiogram Recording</h2>
+    <p id="txt-ecg_instruction">Put the ECG patch on the body to take the reading.</p>
+    <img src="https://cdn-icons-png.flaticon.com/512/2864/2864248.png" width="100">
+    <button class="btn" id="txt-enter-ecg" onclick="finalizeDiagnosis()">Enter</button>
+  </section>
+
+  <section id="page-diagnosis-success">
+   <div class="success-icon">✓</div>
+   <h2 style="color:#2ecc71;">Diagnosis Completed</h2>
+   <p>Your health data has been successfully recorded.</p>
+   <div class="success-actions">
+     <button class="btn choice-btn" id="btn-tele" onclick="navTo('page-tele')">
+       <div class="btn-title">Start Teleconsultation</div>
+       <div class="btn-desc">Consult with Doctor</div>
+     </button>
+     <button class="btn choice-btn" onclick="navTo('page-summary')">
+       <div class="btn-title">View Summary Report</div>
+       <div class="btn-desc">Download & Exit</div>
+     </button>
+   </div>
+  </section>
+
+  <section id="page-tele">
+    <h2 id="txt-teleconsultation">Teleconsultation</h2>
+    <div class="tele-frame"><video id="tele-cam" autoplay playsinline></video></div>
+    <div class="tele-status" id="tele-status">Connecting to Dr. Sharma...</div>
+    <div class="tele-toolbar">
+      <button id="btn-mic" onclick="toggleMic()">🎤</button>
+      <button id="btn-video" onclick="toggleVideo()">📷</button>
+      <button id="btn-end" onclick="endConsultation()">❌</button>
+    </div>
+  </section>
+
+  <section id="page-summary"> 
+    <h2 id="txt-report_summary">Report Summary</h2>
+    <div id="final-report" style="text-align:left; width:100%;"></div>
+    <div id="txt-data_pushed_success" style="color:var(--secondary); font-weight:700; margin:2rem 0;">Diagnosed data pushed successfully!</div>
+    <button class="btn" id="txt-finish" onclick="location.reload()">Finish</button>
+  </section>
+</main>
+
+<footer id="txt-footer">© 2026 Crescent College Smart Health Kiosk</footer>
+
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+  // Language Config
+  const languages = [
+    { name: "English", icon: "EN", code: "en" },
+    { name: "Tamil", icon: "த", code: "ta" },
+    { name: "Hindi", icon: "हिं", code: "hi" },
+    { name: "Bengali", icon: "বা", code: "bn" },
+    { name: "Telugu", icon: "తె", code: "te" },
+    { name: "Kannada", icon: "ಕ", code: "kn" },
+    { name: "Malayalam", icon: "മ", code: "ml" },
+    { name: "Gujarati", icon: "ગુ", code: "gu" },
+    { name: "Urdu", icon: "اردو", code: "ur" }
+  ];
+
+  let isVerified = false;
+
+  let pageHistory = [];
+
+  let patientData = {};
+  
+  let measurementQueue = [];
+
+  const VITAL_ORDER = [
+   'height',
+   'weight',
+   'temp',
+   'spo2',
+   'bp',
+   'ecg'
+  ];
+
+  function goNewPatient() {
+  // New patient starts with ID entry
+  navTo('page-id-entry');
+  }
+
+  function goExistingPatient() {
+    navTo('page-login-verify-existing');  // ⭐ changed page
+  }
+
+  async function saveRegistration() {
+    const name = document.getElementById('reg-name').value;
+    const dob = document.getElementById('reg-dob').value;
+    const gender = document.getElementById('reg-gender').value;
+    const blood = document.getElementById('reg-blood').value;
+    const phone = document.getElementById('reg-phonenumber').value; // Corrected ID
+    const id = document.getElementById('input-id').value;
+
+    // 1. Update local object for the Report (using keys the report expects)
+    patientData = {
+      name: name,
+      dob: dob,
+      gender: gender,
+      blood: blood,  // Matches your generateAnalysisReport()
+      phone: phone,  // Matches your generateAnalysisReport()
+      id: id
+    };
+    // 2. Prepare data for Google Sheets (Matches your Apps Script e.parameter)
+    const params = new URLSearchParams({
+      id: id,
+      name: name,
+      dob: dob,
+      gender: gender,
+      bloodgroup: blood,    // Matches your script: e.parameter.bloodgroup
+      phonenumber: phone    // Matches your script: e.parameter.phonenumber
+    });
+
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwoCLr86UyZ_DAb5NtcZqLxpempjOLp2egtd7FrGPiILjziz2cuwMHuiOvb1BEB6qqY/exec";
+
+    try {
+      await fetch(`${SCRIPT_URL}?${params.toString()}`);
+      navTo('page-choice');
+    } catch (err) {
+      console.error("Save Error:", err);
+      navTo('page-choice');
+    }
+  }
+
+  // Navigation Logic
+  function navTo(id) {
+    const target = document.getElementById(id);
+    if (!target) {
+      console.error("Page not found:", id);
+      return;
+    }
+    document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+    target.classList.add('active');
+    if (id === 'page-tele') {
+      startCamera();
+    }
+  }
+
+  function goBack() {
+   if (pageHistory.length === 0) return;
+   const prev = pageHistory.pop();
+   navTo(prev);
+  }
+
+  function startSelectedMeasurements() {
+  measurementQueue = [];
+
+  // Get selected vitals from active cards
+  const selectedVitals = Array.from(
+    document.querySelectorAll('#page-vitals-select .vital-card.active')
+  ).map(card => card.dataset.vital);
+
+  if (selectedVitals.length === 0) {
+    alert("Please select at least one parameter");
+    return;
+  }
+
+  // Maintain medical order but ONLY selected ones
+  VITAL_ORDER.forEach(vital => {
+    if (selectedVitals.includes(vital)) {
+      measurementQueue.push(`page-${vital}`);
+    }
+  });
+
+  // Always start from correct first selected vital
+  navTo(measurementQueue.shift());
+  }
+
+  // Show "Other Location" input if "Other" is selected
+  document.getElementById('app-location').addEventListener('change', function() {
+  const otherBox = document.getElementById('other-location');
+  if (this.value === "Other") {
+    otherBox.classList.remove('hidden');
+  } else {
+    otherBox.classList.add('hidden');
+  }
+  });
+
+  // Vital Simulation
+  function simulateReading(value) {
+   const activeSection = document.querySelector('section.active');
+   const display = activeSection.querySelector('.vital-reading');
+   display.innerText = "Reading...";
+
+   setTimeout(() => {
+     display.innerText = value;
+
+     setTimeout(() => {
+      if (measurementQueue.length > 0) {
+        // Go to next selected measurement
+        navTo(measurementQueue.shift());
+      } else {
+        // No more vitals left
+        finalizeDiagnosis();
+      }
+    }, 1000);
+
+   }, 1500);
+  }
+
+  function finalizeDiagnosis() {
+    measurementQueue = [];
+    generateAnalysisReport();
+
+    const mode = document.getElementById("app-mode")?.value;
+    const teleBtn = document.getElementById("btn-tele");
+
+    if (mode === "In-Person (Offline)") {
+        teleBtn.style.display = "none";   // ❌ hide tele button
+    } else {
+        teleBtn.style.display = "block";  // ✅ show for teleconsultation
+    }
+
+    navTo('page-diagnosis-success');
+  }
+
+  function toggleVital(card) {
+  card.classList.toggle('active');
+  }
+
+  function selectAllParameters() {
+   document
+    .querySelectorAll('#page-vitals-select .vital-card')
+    .forEach(card => card.classList.add('active'));
+
+   startSelectedMeasurements();
+  }
+
+ // ---------------------------------
+  // Initialize Languaage Selection
+  // 1. Define the Backend URL
+ const BACKEND_URL = "http://localhost:5001";
+
+ // 2. The function that talks to Python
+async function setLanguage(langCode) {
+    try {
+        const response = await fetch(`${BACKEND_URL}/labels?lang=${langCode}`);
+        const labels = await response.json();
+        updateUI(labels);
+        navTo('page-auth');
+    } catch (error) {
+        console.error("Connection to Python backend failed:", error);
+        navTo('page-auth');
+    }
+}
+
+// 3. The function that updates the text on screen
+function updateUI(labels) {
+    for (let key in labels) {
+        const element = document.getElementById(`txt-${key}`);
+        if (element) {
+            element.innerText = labels[key];
+        }
+    }
+}
+
+// 4. Update the language buttons to use the new function
+const langContainer = document.getElementById('lang-container');
+languages.forEach(l => {
+    const div = document.createElement('div');
+    div.className = 'lang-item';
+    div.innerHTML = `<h3>${l.icon}</h3><p>${l.name}</p>`;
+    // This now calls the Python API
+    div.onclick = () => setLanguage(l.code); 
+    langContainer.appendChild(div);
+});
+// --------------------------------------
+  // Flatpickr for Appointment
+  flatpickr("#booking-date", {
+  minDate: "today",
+  dateFormat: "Y-m-d",
+  allowInput: true,
+  disableMobile: true,   // IMPORTANT for Raspberry Pi kiosks
+});
+
+  const SCRIPT_URL ="https://script.google.com/macros/s/AKfycbwoCLr86UyZ_DAb5NtcZqLxpempjOLp2egtd7FrGPiILjziz2cuwMHuiOvb1BEB6qqY/exec"; // Replace with your actual URL
+
+  // FOR EXISTING PATIENTS: Fetch data from GSheet
+  async function handleIdSubmit() {
+      const id = document.getElementById('input-id').value;
+      if(!id) return alert("Please enter an ID");
+      try {
+          const response = await fetch(`${SCRIPT_URL}?action=read&id=${id}`);
+          const result = await response.json();
+          if (result.status === "found") {
+              // 🔴 ID already exists
+              document.getElementById("id-error").innerText = "Already existing ID. Please use Existing Patient Login.";
+              return;   // STOP here
+          } else {
+              // ✅ New ID → continue registration
+              navTo('page-finger-reg');
+          }
+      } catch (error) {
+          console.error("Error fetching data:", error);
+          navTo('page-finger-reg'); // Fallback
+      }
+  }
+
+  // Fingerprint Registration Process
+  function runFingerprintProcess() {
+    const btn = document.getElementById('btn-scan-finger');
+    const instr = document.getElementById('finger-instruction');
+    const img = document.getElementById('finger-img');
+
+    btn.disabled = true;
+    img.classList.add('scanning-active');
+
+    instr.innerText = "Place finger on sensor...";
+    
+    setTimeout(() => {
+        instr.innerText = "Image Taken. Remove finger...";
+        img.classList.remove('scanning-active');
+        
+        setTimeout(() => {
+            instr.innerText = "Place finger on sensor again...";
+            img.classList.add('scanning-active');
+            
+            setTimeout(() => {
+                instr.innerText = "Image Taken. Creating Model...";
+                
+                setTimeout(() => {
+                    instr.innerText = "Model Created Successfully!";
+                    img.classList.remove('scanning-active');
+                    btn.innerText = "Continue to Registration";
+                    btn.disabled = false;
+                    btn.onclick = () => navTo('page-register');
+                }, 1500);
+            }, 1500);
+        }, 1500);
+    }, 2000);
+  }
+
+
+  function verifyAndStartVitals() {
+   const btn = document.getElementById('btn-verify');
+     btn.innerText = "Verifying...";
+     btn.disabled = true;
+   setTimeout(() => {
+      /* ⭐ HIDE FINGERPRINT IMAGE */
+      document.getElementById('verify-finger-img').style.display = "none";
+      /* SHOW DETAILS */
+      document.getElementById('verify-details').classList.remove('hidden');
+      document.getElementById('display-user-info').innerHTML = `
+        <strong>Name:</strong> ${patientData.name}<br>
+        <strong>DOB:</strong> ${patientData.dob}<br>
+        <strong>Gender:</strong> ${patientData.gender}<br>
+        <strong>Blood Group:</strong> ${patientData.blood}<br>
+        <strong>Phone:</strong> ${patientData.phone}
+      `;
+      btn.innerText = "Start Taking Readings";
+      btn.disabled = false;
+      btn.onclick = () => navTo('page-vitals-info');
+  }, 1500);
+  }
+  
+  function verifyExistingPatient() {
+   isVerified = true;   // ⭐ IMPORTANT
+    const detailsBox = document.getElementById('verify-details-existing');
+    const display = document.getElementById('display-user-info-existing');
+   detailsBox.classList.remove('hidden');
+    display.innerHTML = `
+     <strong>Name:</strong> ${patientData.name}<br>
+     <strong>DOB:</strong> ${patientData.dob}<br>
+     <strong>Gender:</strong> ${patientData.gender}<br>
+     <strong>Blood Group:</strong> ${patientData.blood}<br>
+     <strong>Phone:</strong> ${patientData.phone}
+    `;
+   const btn = document.querySelector('#page-login-verify-existing .btn');
+   btn.innerText = "Continue";
+   btn.onclick = () => navTo('page-choice');
+  }
+
+
+  function handleVitalsFlow() {
+    if (isVerified) {
+       navTo('page-vitals-info');    // ⭐ SKIP VERIFY PAGE
+    } else {
+       navTo('page-login-verify');   // Normal flow
+    }
+  }
+
+
+let mediaStream = null;
+
+async function startCamera() {
+  const status = document.getElementById("tele-status");
+  const videoEl = document.getElementById("tele-cam"); // [cite: 142]
+  status.innerText = "Connecting to doctor..."; // [cite: 141]
+
+  try {
+    mediaStream = await navigator.mediaDevices.getUserMedia({
+      video: true,
+      audio: true
+    }); // [cite: 142]
+
+    videoEl.srcObject = mediaStream; // [cite: 142]
+    
+    setTimeout(() => {
+      status.innerText = "Doctor Connected"; // [cite: 143]
+      status.style.color = "var(--primary)";
+    }, 1500);
+  } catch (err) {
+    status.innerText = "Camera / Mic Blocked"; // [cite: 144]
+    status.style.color = "#ff5252";
+    console.error(err);
+  }
+}
+
+function toggleMic() {
+  if (!mediaStream) return;
+  const audioTrack = mediaStream.getAudioTracks()[0];
+  const btn = document.getElementById("btn-mic");
+  audioTrack.enabled = !audioTrack.enabled;
+  btn.classList.toggle("btn-off", !audioTrack.enabled);
+}
+
+function toggleVideo() {
+  if (!mediaStream) return;
+  const videoTrack = mediaStream.getVideoTracks()[0];
+  const btn = document.getElementById("btn-video");
+  videoTrack.enabled = !videoTrack.enabled;
+  btn.classList.toggle("btn-off", !videoTrack.enabled);
+}
+
+function endConsultation() {
+  if (mediaStream) {
+      mediaStream.getTracks().forEach(track => track.stop());
+      mediaStream = null;
+  }
+  navTo('page-summary');   // or reload / next page
+}
+
+// Final Summary Builder
+function navToSummary() {
+    const report = document.getElementById('final-report');
+    const name = document.getElementById('reg-name').value || "John Doe";
+    report.innerHTML = `
+        <p><strong>Patient:</strong> ${name}</p>
+        <p><strong>Vitals:</strong> Height: 175cm, Weight: 70kg, BP: 120/80</p>
+        <p><strong>Prescription:</strong> Paracetamol 500mg, Rest for 2 days.</p>
+    `;
+    navTo('page-summary');
+  }
+
+function generateAnalysisReport() {
+
+  const today = new Date();
+  const dateStr = today.toLocaleDateString();
+  const timeStr = today.toLocaleTimeString();
+
+  const age = calculateAge(patientData.dob);
+
+  // Sample simulated readings (replace later with real sensor values)
+  const height = 172.3;
+  const weight = 50;   // change if needed
+  const temperature = 99.9;
+  const pulse = 98.25;
+  const spo2 = 97.34;
+  const systolic = 150;
+  const diastolic = 95;
+
+  const bmi = (weight / ((height/100)*(height/100))).toFixed(2);
+
+  const bmiResult =
+      bmi < 18.5 ? "UNDER WEIGHT" :
+      bmi <= 25 ? "NORMAL" :
+      "OVER WEIGHT";
+
+  const bpResultSys = systolic > 140 ? "HIGH SYSTOLIC BP" : "NORMAL";
+  const bpResultDia = diastolic > 90 ? "HIGH DIASTOLIC" : "NORMAL";
+
+  document.getElementById("final-report").innerHTML = `
+  <div style="border:3px solid black;padding:15px;font-family:Arial;">
+  
+  <h2 style="text-align:center;">ANALYSIS REPORT</h2>
+
+  <table width="100%" border="1" cellpadding="6" cellspacing="0">
+    <tr>
+      <td><b>Date</b></td><td>${dateStr}</td>
+      <td><b>Time</b></td><td>${timeStr}</td>
+    </tr>
+    <tr>
+      <td><b>ID</b></td><td>${patientData.id}</td>
+      <td><b>Gender</b></td><td>${patientData.gender}</td>
+    </tr>
+    <tr>
+      <td><b>Name</b></td><td>${patientData.name}</td>
+      <td><b>Blood Group</b></td><td>${patientData.blood}</td>
+    </tr>
+    <tr>
+      <td><b>DOB</b></td><td>${patientData.dob}</td>
+      <td><b>Phone</b></td><td>${patientData.phone}</td>
+    </tr>
+    <tr>
+      <td><b>Age</b></td><td>${age}</td>
+      <td></td><td></td>
+    </tr>
+  </table>
+
+  <br>
+
+  <h3>DETAILED ANALYSIS</h3>
+
+  <table width="100%" border="1" cellpadding="6" cellspacing="0">
+    <tr>
+      <th>Parameter</th>
+      <th>Normal Range</th>
+      <th>Diagnosed Data</th>
+      <th>Result</th>
+    </tr>
+
+    <tr>
+      <td>Body Temperature</td>
+      <td>90-98 °F</td>
+      <td>${temperature}</td>
+      <td>${temperature <= 98 ? "NORMAL" : "HIGH"}</td>
+    </tr>
+
+    <tr>
+      <td>Height</td>
+      <td>-</td>
+      <td>${height}</td>
+      <td>-</td>
+    </tr>
+
+    <tr>
+      <td>Weight</td>
+      <td>-</td>
+      <td>${weight}</td>
+      <td>-</td>
+    </tr>
+
+    <tr>
+      <td>BMI</td>
+      <td>18.5 - 25</td>
+      <td>${bmi}</td>
+      <td>${bmiResult}</td>
+    </tr>
+
+    <tr>
+      <td>Pulse (BPM)</td>
+      <td>60 - 100</td>
+      <td>${pulse}</td>
+      <td>${pulse >=60 && pulse <=100 ? "NORMAL" : "ABNORMAL"}</td>
+    </tr>
+
+    <tr>
+      <td>SpO₂</td>
+      <td>> 95</td>
+      <td>${spo2}</td>
+      <td>${spo2 >=95 ? "NORMAL" : "LOW"}</td>
+    </tr>
+
+    <tr>
+      <td>Systolic</td>
+      <td>90 - 140</td>
+      <td>${systolic}</td>
+      <td>${bpResultSys}</td>
+    </tr>
+
+    <tr>
+      <td>Diastolic</td>
+      <td>60 - 90</td>
+      <td>${diastolic}</td>
+      <td>${bpResultDia}</td>
+    </tr>
+
+  </table>
+
+  </div>
+  `;
+}
+function calculateAge(dob) {
+  const birthDate = new Date(dob);
+  const today = new Date();
+
+  let age = today.getFullYear() - birthDate.getFullYear();
+
+  const monthDiff = today.getMonth() - birthDate.getMonth();
+
+  if (
+    monthDiff < 0 || 
+    (monthDiff === 0 && today.getDate() < birthDate.getDate())
+  ) {
+    age--;
+  }
+
+  return age;
+}
+document.addEventListener("DOMContentLoaded", function() {
+  const input = document.getElementById("input-id");
+  const error = document.getElementById("id-error");
+
+  if (input) {
+    input.addEventListener("input", function() {
+      error.innerText = "";
+    });
+  }
+});
+
+
+
+
+document.addEventListener("DOMContentLoaded", function () {
+
+  const highlightDates = [
+    "2026-02-27",
+    "2026-03-01",
+    "2026-03-03"
+  ];
+
+  flatpickr("#booking-date", {
+    dateFormat: "Y-m-d",
+
+    onDayCreate: function(dObj, dStr, fp, dayElem) {
+      const year = dayElem.dateObj.getFullYear();
+      const month = String(dayElem.dateObj.getMonth() + 1).padStart(2, '0');
+      const day = String(dayElem.dateObj.getDate()).padStart(2, '0');
+      const date = `${year}-${month}-${day}`;
+
+      if (highlightDates.includes(date)) {
+        dayElem.style.backgroundColor = "#ff4d4d";
+        dayElem.style.color = "white";
+      }
+    }
+  });
+
+});
+</script>
+
+
+</body>
+</html>
